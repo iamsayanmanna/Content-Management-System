@@ -62,6 +62,7 @@ function HomePage() {
 
 const [articles, setArticles] = useState([]);
 const [searchQuery, setSearchQuery] = useState("");
+const [selectedCategory, setSelectedCategory] = useState("All Categories");
 const [currentPage, setCurrentPage] = useState(1);
 
 // Public journal cards must never expose drafts or private posts.
@@ -69,17 +70,38 @@ const publishedArticles = articles.filter(
   (article) => String(article?.status || "").trim().toLowerCase() === "published"
 );
 
+// Get all unique categories from published articles
+const availableCategories = [
+  "All Categories",
+  ...new Set(
+    publishedArticles
+      .map((article) => String(article.category || "").trim())
+      .filter(Boolean)
+  ),
+];
+
 const filteredArticles = publishedArticles.filter((article) => {
   const query = searchQuery.trim().toLowerCase();
-  if (!query) return true;
 
-  return (
+  const articleCategory = String(article.category || "").trim();
+
+  // Category filter
+  const matchesCategory =
+    selectedCategory === "All Categories" ||
+    articleCategory.toLowerCase() === selectedCategory.toLowerCase();
+
+  // Search filter
+  const matchesSearch =
+    !query ||
     (article.title || "").toLowerCase().includes(query) ||
     (article.excerpt || "").toLowerCase().includes(query) ||
-    (article.category || "").toLowerCase().includes(query) ||
+    articleCategory.toLowerCase().includes(query) ||
     (Array.isArray(article.tags) &&
-      article.tags.some((tag) => String(tag).toLowerCase().includes(query)))
-  );
+      article.tags.some((tag) =>
+        String(tag).toLowerCase().includes(query)
+      ));
+
+  return matchesCategory && matchesSearch;
 });
 
 
@@ -709,17 +731,36 @@ return (
           </div>
 
           
-<div className="article-search">
-  <input
-    type="search"
-    placeholder="Search articles, categories or tags..."
-    value={searchQuery}
-    onChange={(event) => {
-  setSearchQuery(event.target.value);
-  setCurrentPage(1);
-}}
-    aria-label="Search articles"
-  />
+<div className="article-toolbar">
+  <div className="article-search">
+    <input
+      type="search"
+      placeholder="Search articles, categories or tags..."
+      value={searchQuery}
+      onChange={(event) => {
+        setSearchQuery(event.target.value);
+        setCurrentPage(1);
+      }}
+      aria-label="Search articles"
+    />
+  </div>
+
+  <div className="article-category-filter">
+    <select
+      value={selectedCategory}
+      onChange={(event) => {
+        setSelectedCategory(event.target.value);
+        setCurrentPage(1);
+      }}
+      aria-label="Filter articles by category"
+    >
+      {availableCategories.map((category) => (
+        <option key={category} value={category}>
+          {category}
+        </option>
+      ))}
+    </select>
+  </div>
 </div>
 
 
