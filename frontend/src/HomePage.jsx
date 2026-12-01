@@ -658,12 +658,16 @@ return (
             <span>☷</span>
             <span>↗</span>
             <button type="button" onClick={() => setShowRegister(true)}>
-              Publish⌄
+              Publish ⏷
             </button>
           </div>
 
           <div className="hero-writing-body">
-            <h3>The Beauty of<br />Slower Living</h3>
+            <div className="hero-writing-title">
+  The Beauty of
+  <br />
+  Slower Living
+</div>
             <div className="hero-writing-cover">
               <span />
               <i />
